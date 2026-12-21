@@ -56,6 +56,13 @@
         }
       }
     },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "drizzle-kit migrate",
+        "cwd": "apps/accounts-service"
+      }
+    },
     "test": {
       "options": {
         "passWithNoTests": true,
