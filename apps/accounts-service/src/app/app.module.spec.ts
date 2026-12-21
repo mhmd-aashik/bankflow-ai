@@ -34,4 +34,21 @@ describe('Accounts service', () => {
       .expect(200)
       .expect({ status: 'ok' });
   });
+
+  it('POST /accounts validates the request body', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/accounts')
+      .send({ ownerRef: '', type: 'BROKERAGE', currency: 'usd' })
+      .expect(400);
+
+    expect(response.body).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: 'Request validation failed',
+    });
+    expect(response.body.details.issues).toHaveLength(3);
+    expect(response.body.correlationId).toEqual(expect.any(String));
+    expect(response.headers['x-correlation-id']).toBe(
+      response.body.correlationId,
+    );
+  });
 });
