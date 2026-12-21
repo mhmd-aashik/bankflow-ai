@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from '@bankflow/platform';
+import { DatabaseModule } from '../database/database.module';
+import { ReadinessController } from '../health/readiness.controller';
 
 @Module({
-  controllers: [HealthController],
+  imports: [DatabaseModule],
+  controllers: [HealthController, ReadinessController],
 })
 export class AppModule {}

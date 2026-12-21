@@ -2,15 +2,14 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
-
-const DEFAULT_PORT = 3001;
+import { loadAccountsEnv } from './config/env';
 
 async function bootstrap(): Promise<void> {
+  const env = loadAccountsEnv();
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 
-  const port = Number(process.env.PORT ?? DEFAULT_PORT);
-  await app.listen(port);
+  await app.listen(env.port);
 
   if (process.env.NX_READY_SIGNAL_SOCKET) {
     try {
@@ -23,7 +22,7 @@ async function bootstrap(): Promise<void> {
     }
   }
 
-  Logger.log(`Accounts service listening on http://localhost:${port}`);
+  Logger.log(`Accounts service listening on http://localhost:${env.port}`);
 }
 
 void bootstrap();
