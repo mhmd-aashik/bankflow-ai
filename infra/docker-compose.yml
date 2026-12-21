@@ -12,14 +12,11 @@ services:
     volumes:
       - accounts-db-data:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'pg_isready -U ${POSTGRES_USER:-bankflow} -d ${ACCOUNTS_DB_NAME:-bankflow_accounts}',
-        ]
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 5s
 
   ledger-db:
     image: postgres:17-alpine
@@ -32,66 +29,12 @@ services:
     volumes:
       - ledger-db-data:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'pg_isready -U ${POSTGRES_USER:-bankflow} -d ${LEDGER_DB_NAME:-bankflow_ledger}',
-        ]
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 10
-
-  rabbitmq:
-    image: rabbitmq:4-management-alpine
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-bankflow}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-bankflow}
-    ports:
-      - '${RABBITMQ_PORT:-5672}:5672'
-      - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
-      interval: 10s
-      timeout: 10s
-      retries: 10
-
-  accounts-service:
-    build:
-      context: ..
-      dockerfile: apps/accounts-service/Dockerfile
-    environment:
-      NODE_ENV: production
-      PORT: 3001
-      DATABASE_URL: postgres://${POSTGRES_USER:-bankflow}:${POSTGRES_PASSWORD:-bankflow}@accounts-db:5432/${ACCOUNTS_DB_NAME:-bankflow_accounts}
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-bankflow}:${RABBITMQ_PASSWORD:-bankflow}@rabbitmq:5672
-    ports:
-      - '3001:3001'
-    depends_on:
-      accounts-db:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-
-  ledger-service:
-    build:
-      context: ..
-      dockerfile: apps/ledger-service/Dockerfile
-    environment:
-      NODE_ENV: production
-      PORT: 3002
-      DATABASE_URL: postgres://${POSTGRES_USER:-bankflow}:${POSTGRES_PASSWORD:-bankflow}@ledger-db:5432/${LEDGER_DB_NAME:-bankflow_ledger}
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-bankflow}:${RABBITMQ_PASSWORD:-bankflow}@rabbitmq:5672
-    ports:
-      - '3002:3002'
-    depends_on:
-      ledger-db:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      start_period: 5s
 
 volumes:
   accounts-db-data:
   ledger-db-data:
-  rabbitmq-data:
