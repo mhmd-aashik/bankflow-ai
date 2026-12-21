@@ -8,9 +8,13 @@ Greenfield project: architecture is approved, scaffolding has not started.
 `docs/architecture.md` is the source of truth. `docs/architecture-simple.md` is a
 plain-language summary.
 
-- **Work one phase at a time and wait for user approval before proceeding** to the
-  next phase. Phase order: (1) scaffold, (2) accounts service, (3) ledger service,
-  (4) messaging integration, (5) tests/docs polish.
+- **Work one phase at a time. Stop and wait for explicit user approval after each
+  phase before starting the next.**
+  1. Scaffolding (Nx/Bun workspace, libs, Compose skeleton, tooling)
+  2. Accounts service
+  3. Ledger service
+  4. Messaging integration (relay, RabbitMQ topology, Ledger projection consumer)
+  5. Tests, docs, and polish
 - Verify files, targets, and configs exist before assuming them.
 
 ## Approved stack
