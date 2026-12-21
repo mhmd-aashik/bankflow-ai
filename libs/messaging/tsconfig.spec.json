@@ -2,8 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
-    "module": "commonjs",
-    "moduleResolution": "bundler",
+    "rootDir": ".",
+    "isolatedModules": true,
     "types": ["jest", "node"]
   },
   "include": [
