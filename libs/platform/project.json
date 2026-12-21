@@ -1,0 +1,19 @@
+{
+  "name": "platform",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/platform/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:shared"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/platform",
+        "main": "libs/platform/src/index.ts",
+        "tsConfig": "libs/platform/tsconfig.lib.json",
+        "assets": []
+      }
+    }
+  }
+}

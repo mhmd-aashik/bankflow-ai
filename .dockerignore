@@ -1,0 +1,13 @@
+.git
+.github
+.nx
+.idea
+.vscode
+node_modules
+dist
+coverage
+docs
+*.log
+.env
+.env.*
+!infra/.env.example

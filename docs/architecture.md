@@ -33,18 +33,18 @@ is in) and **Ledger** (where the money is recorded).
 
 ## 2. Technology choices
 
-| Concern            | Choice                                                                 |
-| ------------------ | ---------------------------------------------------------------------- |
+| Concern            | Choice                                                                  |
+| ------------------ | ----------------------------------------------------------------------- |
 | Language / runtime | TypeScript. Bun for installs and scripts; Node.js runtime for services. |
-| Framework          | NestJS                                                                 |
+| Framework          | NestJS                                                                  |
 | Monorepo           | Nx with Bun workspaces. Every service builds and deploys independently. |
-| Database           | PostgreSQL 17, one database per service                                |
+| Database           | PostgreSQL 17, one database per service                                 |
 | ORM / migrations   | Drizzle ORM (`drizzle-orm/node-postgres`, `pg` driver) + drizzle-kit    |
-| Messaging          | RabbitMQ (topic exchange, durable queues, dead-letter queue)           |
-| Local environment  | Docker Compose                                                         |
-| Testing            | Jest + Supertest; integration tests against real Postgres and RabbitMQ |
-| Validation         | zod at HTTP boundaries; shared contract schemas                        |
-| Logging            | Structured JSON logs with correlation IDs                              |
+| Messaging          | RabbitMQ (topic exchange, durable queues, dead-letter queue)            |
+| Local environment  | Docker Compose                                                          |
+| Testing            | Jest + Supertest; integration tests against real Postgres and RabbitMQ  |
+| Validation         | zod at HTTP boundaries; shared contract schemas                         |
+| Logging            | Structured JSON logs with correlation IDs                               |
 
 Bun is not the service runtime. Drizzle therefore uses the Node `pg` driver rather than
 its Bun SQL driver.
@@ -87,15 +87,15 @@ It does not hold money; the Ledger does.
 
 Fields:
 
-| Field           | Type    | Notes                                                    |
-| --------------- | ------- | -------------------------------------------------------- |
-| `id`            | uuid    | Primary key                                              |
-| `accountNumber` | string  | Unique, generated on creation                            |
-| `ownerRef`      | string  | Opaque reference to a future customer record             |
-| `type`          | enum    | `CHECKING` or `SAVINGS`                                  |
-| `currency`      | char(3) | ISO 4217 code, uppercase                                |
-| `status`        | enum    | `ACTIVE`, `FROZEN`, `CLOSED`                             |
-| `version`       | integer | Incremented on every state change; used for event order  |
+| Field           | Type      | Notes                                                   |
+| --------------- | --------- | ------------------------------------------------------- |
+| `id`            | uuid      | Primary key                                             |
+| `accountNumber` | string    | Unique, generated on creation                           |
+| `ownerRef`      | string    | Opaque reference to a future customer record            |
+| `type`          | enum      | `CHECKING` or `SAVINGS`                                 |
+| `currency`      | char(3)   | ISO 4217 code, uppercase                                |
+| `status`        | enum      | `ACTIVE`, `FROZEN`, `CLOSED`                            |
+| `version`       | integer   | Incremented on every state change; used for event order |
 | `createdAt`     | timestamp |                                                         |
 | `updatedAt`     | timestamp |                                                         |
 
@@ -201,12 +201,12 @@ All errors use one envelope:
 
 ### 5.2 Ledger service (port 3002)
 
-| Method | Path                                 | Description                                             |
-| ------ | ------------------------------------ | ------------------------------------------------------- |
-| POST   | `/journal-entries`                   | Post a balanced entry. Requires `Idempotency-Key`.      |
-| GET    | `/journal-entries/:id`               | Fetch an entry with its postings.                       |
-| GET    | `/ledger-accounts/:id/balance`       | Derived balance for a ledger account.                   |
-| GET    | `/ledger-accounts/:id/postings`      | Cursor-paginated posting history for a ledger account.  |
+| Method | Path                            | Description                                            |
+| ------ | ------------------------------- | ------------------------------------------------------ |
+| POST   | `/journal-entries`              | Post a balanced entry. Requires `Idempotency-Key`.     |
+| GET    | `/journal-entries/:id`          | Fetch an entry with its postings.                      |
+| GET    | `/ledger-accounts/:id/balance`  | Derived balance for a ledger account.                  |
+| GET    | `/ledger-accounts/:id/postings` | Cursor-paginated posting history for a ledger account. |
 
 `POST /journal-entries` request body:
 
@@ -266,11 +266,11 @@ Every event shares the same envelope so consumers can deduplicate and order mess
 
 ### 6.3 Events published in Milestone 1
 
-| Event                                   | Producer         | Payload                                                        |
-| --------------------------------------- | ---------------- | -------------------------------------------------------------- |
-| `accounts.account.opened.v1`            | accounts-service | `accountId`, `accountNumber`, `ownerRef`, `type`, `currency`   |
-| `accounts.account.status_changed.v1`    | accounts-service | `accountId`, `previousStatus`, `status`                        |
-| `ledger.journal_entry.posted.v1`        | ledger-service   | `journalEntryId`, `description`, `postings` summary            |
+| Event                                | Producer         | Payload                                                      |
+| ------------------------------------ | ---------------- | ------------------------------------------------------------ |
+| `accounts.account.opened.v1`         | accounts-service | `accountId`, `accountNumber`, `ownerRef`, `type`, `currency` |
+| `accounts.account.status_changed.v1` | accounts-service | `accountId`, `previousStatus`, `status`                      |
+| `ledger.journal_entry.posted.v1`     | ledger-service   | `journalEntryId`, `description`, `postings` summary          |
 
 ### 6.4 RabbitMQ topology
 
@@ -331,13 +331,13 @@ service before committing an entry; the projection stays in place either way.
 
 `infra/docker-compose.yml` defines:
 
-| Service            | Image / build              | Notes                                             |
-| ------------------ | -------------------------- | ------------------------------------------------- |
-| `accounts-db`      | `postgres:17-alpine`       | Database `bankflow_accounts`, named volume, healthcheck |
-| `ledger-db`        | `postgres:17-alpine`       | Database `bankflow_ledger`, named volume, healthcheck   |
-| `rabbitmq`         | `rabbitmq:4-management-alpine` | Management UI on 15672, healthcheck          |
-| `accounts-service` | built from its Dockerfile  | Runs migrations, then starts on 3001             |
-| `ledger-service`   | built from its Dockerfile  | Runs migrations, then starts on 3002             |
+| Service            | Image / build                  | Notes                                                   |
+| ------------------ | ------------------------------ | ------------------------------------------------------- |
+| `accounts-db`      | `postgres:17-alpine`           | Database `bankflow_accounts`, named volume, healthcheck |
+| `ledger-db`        | `postgres:17-alpine`           | Database `bankflow_ledger`, named volume, healthcheck   |
+| `rabbitmq`         | `rabbitmq:4-management-alpine` | Management UI on 15672, healthcheck                     |
+| `accounts-service` | built from its Dockerfile      | Runs migrations, then starts on 3001                    |
+| `ledger-service`   | built from its Dockerfile      | Runs migrations, then starts on 3002                    |
 
 Both service containers depend on the healthy state of the databases and RabbitMQ.
 Configuration comes from environment variables documented in `.env.example`; real
@@ -399,11 +399,11 @@ triggers.
 
 ## 10. Testing strategy
 
-| Level       | Tooling             | What it covers                                                       |
-| ----------- | ------------------- | -------------------------------------------------------------------- |
-| Unit        | Jest                | Domain rules: status transitions, entry balancing, balance math, envelope validation |
-| HTTP / API  | Jest + Supertest    | Endpoints, validation, error envelope, idempotency behavior          |
-| Integration | Jest + Supertest    | Real Postgres and RabbitMQ: outbox relay, consumer dedupe, projection, dead-lettering |
+| Level       | Tooling                    | What it covers                                                                                      |
+| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Unit        | Jest                       | Domain rules: status transitions, entry balancing, balance math, envelope validation                |
+| HTTP / API  | Jest + Supertest           | Endpoints, validation, error envelope, idempotency behavior                                         |
+| Integration | Jest + Supertest           | Real Postgres and RabbitMQ: outbox relay, consumer dedupe, projection, dead-lettering               |
 | End-to-end  | Jest + Supertest + Compose | Account created through Accounts appears in Ledger projection; posting succeeds; balance is correct |
 
 Integration tests use a real Postgres database and a real RabbitMQ broker, never
@@ -436,13 +436,13 @@ queries use parameterized access through Drizzle.
 
 ## 14. Decision log
 
-| Decision | Choice | Reason |
-| -------- | ------ | ------ |
-| Monorepo tooling | Nx + Bun workspaces, Node runtime | Fast installs and task orchestration; Node for NestJS compatibility |
-| Data access | Drizzle ORM with `pg` | Typed queries and SQL-first migrations without ORM magic; works on Node |
-| Data ownership | Database per service | No cross-service table access; services evolve independently |
-| Integration | Transactional outbox + RabbitMQ | Reliable at-least-once delivery without distributed transactions |
-| Money representation | Integer minor units | Avoids floating-point errors |
-| Ledger model | Double-entry, append-only | Auditability and correctness; corrections via reversing entries |
-| Account state propagation | Async projection, versioned | Decouples services; trade-off documented in section 6.6 |
-| Testing | Jest + Supertest against real infrastructure | Framework-native HTTP testing and behavior that matches production |
+| Decision                  | Choice                                       | Reason                                                                  |
+| ------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
+| Monorepo tooling          | Nx + Bun workspaces, Node runtime            | Fast installs and task orchestration; Node for NestJS compatibility     |
+| Data access               | Drizzle ORM with `pg`                        | Typed queries and SQL-first migrations without ORM magic; works on Node |
+| Data ownership            | Database per service                         | No cross-service table access; services evolve independently            |
+| Integration               | Transactional outbox + RabbitMQ              | Reliable at-least-once delivery without distributed transactions        |
+| Money representation      | Integer minor units                          | Avoids floating-point errors                                            |
+| Ledger model              | Double-entry, append-only                    | Auditability and correctness; corrections via reversing entries         |
+| Account state propagation | Async projection, versioned                  | Decouples services; trade-off documented in section 6.6                 |
+| Testing                   | Jest + Supertest against real infrastructure | Framework-native HTTP testing and behavior that matches production      |
